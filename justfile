@@ -2,6 +2,8 @@
 default:
   @just --list
 
+alias d := deploy
+
 # AWS region; empty falls back to the profile's configured region
 region := env_var_or_default("AWS_REGION", "")
 # AWS CLI profile; empty falls back to the default credential chain
@@ -35,15 +37,8 @@ fmt:
 provision:
   nix develop .#deploy -c ./scripts/ec2-provision.sh
 
-# deploy to gcp server
-# deploy-gce:
-#   nix develop .#deploy -c nixos-rebuild switch \
-#     --target-host root@34.153.175.57 \
-#     --flake .#explorer-gce \
-#     --sudo --ask-sudo-password
-
 # deploy to the ec2 server; give `host` a default once the address settles
-deploy-ec2 host="13.62.49.225":
+deploy host="13.61.152.123":
   nix develop .#deploy -c nixos-rebuild switch \
     --target-host hydra@{{host}} \
     --flake .#explorer-ec2 \
