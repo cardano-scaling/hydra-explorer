@@ -61,7 +61,8 @@ let
       retarget =
         b:
         if lib.hasPrefix "PrometheusSimple " b then
-          "PrometheusSimple 127.0.0.1 ${toString prometheusPort}"
+          # Keep options such as suffix when replacing the port.
+          lib.concatStringsSep " " (lib.init (lib.splitString " " b) ++ [ (toString prometheusPort) ])
         else
           b;
       nodeConfig =
