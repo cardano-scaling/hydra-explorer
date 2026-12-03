@@ -107,6 +107,9 @@
           "cardano"
         ];
         serviceOverrides = {
+          # Keep runner-created node files writable by the cardano services.
+          UMask = "0002";
+
           # See: https://discourse.nixos.org/t/github-runners-cp-read-only-filesystem/36513/2
           # Still needed: ProtectSystem=strict would otherwise mount /data
           # read-only for the smoke test. Absence-tolerant (the '-' prefix) because

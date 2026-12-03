@@ -215,17 +215,36 @@ It runs as `root`, which is what lets it clean up the root-owned files docker le
 work directory, but that root is not the usual one: the nixpkgs module empties
 `CapabilityBoundingSet` and sets `PrivateUsers=true`, so it has no `CAP_DAC_OVERRIDE` and the
 `cardano` uid is not mapped into its user namespace. Against the node's files it gets only the
-"other" permission bits. That is why three things have to line up:
+"other" permission bits. That is why four things have to line up:
 
 - the runner's own group is `cardano` (a supplementary group would not survive `PrivateUsers`,
   the unit's own group does),
 - the nodes run with `UMask=0002`, since `connect(2)` on `node.socket` needs the write bit and
-  the socket is created with the unit's umask, and
+  the socket is created with the unit's umask,
+- the runners also use `UMask=0002`, so a node started by a smoke test leaves its database
+  files group-writable when the persistent service takes over, and
 - `/data/cardano/<network>` is `2775`, since the smoke test writes its hydra-node state next to
   `db/` and setgid keeps that in the group.
 
 `ReadWritePaths` stays too: under `ProtectSystem=strict` the whole of `/data` would be mounted
 read-only for the job.
+
+Changing the umask only affects new files. Existing runner-created files, such as a
+`root:cardano` database lock with mode `0644`, still need a one-time repair. Wait for the
+network's smoke test to finish or cancel it, and stop every node using that database before
+repairing it. For mainnet:
+
+```sh
+sudo systemctl stop cardano-node-mainnet
+# Confirm that no smoke-test cardano-node process still uses the mainnet database.
+sudo chown -R cardano:cardano /data/cardano/mainnet/db
+sudo chmod -R g+rwX /data/cardano/mainnet/db
+sudo systemctl start cardano-node-mainnet
+```
+
+Repair only `db/`. Preserve the network's `participant-keys/` and other smoke-test state.
+Do not redeploy during a restore or replay: deployment can restart both the runners and
+the Cardano services. A node still replaying may not have a ledger checkpoint to resume.
 
 The socket only picks up a new mode when it is recreated, so after changing any of this:
 

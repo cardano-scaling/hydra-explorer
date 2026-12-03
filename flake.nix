@@ -32,7 +32,9 @@
     # not stackProject). Pointing them at our haskell-nix collapses three ~1.2GB
     # checkouts into one; the built derivations are unchanged.
     cardano-node = {
-      url = "github:IntersectMBO/cardano-node/11.0.1";
+      url = "github:IntersectMBO/cardano-node/11.2.1";
+      # Resolve nested overrides without a haskellNix registry entry in CI.
+      inputs.haskellNix.url = "github:input-output-hk/haskell.nix";
       inputs.haskellNix.inputs.stackage.follows = "haskell-nix/stackage";
       inputs.haskellNix.inputs.hackage-for-stackage.follows = "haskell-nix/hackage-for-stackage";
       inputs.haskellNix.inputs.nixpkgs-2305.follows = "haskell-nix/nixpkgs-2305";
