@@ -1,20 +1,11 @@
 Secrets for the NixOS machine configuration.
 
-Store a new github token (with private key in clipboard buffer):
-
-Steps:
-
-1. Copy your private key into your clipboard by some scheme (i.e. open in vim,
-   select all, press `y`).
-2. Run this command
+If you need to change a token:
 
 ``` shell
-agenix -e github-runner-token.age -i <(xsel -b)
+agenix -e github-runner-token.age -i ~/.ssh/your-private-key
 ```
 
+This opens your editor and you can add a new GitHub personal access token, or token from the "create new self-hosted runner" UI on the cardano-scaling org.
+
 See https://github.com/ryantm/agenix for more instructions how to use.
-
-#### FAQs
-
-Q: Some kind of `fd` error?
-A: Your private key is not in the clipboard.
